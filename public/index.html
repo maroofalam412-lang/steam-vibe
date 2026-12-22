@@ -1,0 +1,996 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#070B18" />
+  <title>Stre◀mVibe — HD Video Player & Creator Monetization</title>
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="apple-touch-icon" href="/icon-192.png" />
+  <style>
+    :root {
+      --bg: #070B18;
+      --bg2: #0D1428;
+      --glass: rgba(15, 23, 42, 0.58);
+      --glass-strong: rgba(15, 23, 42, 0.82);
+      --border: rgba(255, 255, 255, 0.11);
+      --border-cyan: rgba(0, 212, 255, 0.38);
+      --border-gold: rgba(245, 158, 11, 0.45);
+      --cyan: #00D4FF;
+      --blue: #2563EB;
+      --gold: #F59E0B;
+      --green: #10B981;
+      --red: #EF4444;
+      --text: #F8FAFC;
+      --muted: #94A3B8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+      background-image:
+        radial-gradient(circle at 12% 10%, rgba(0, 212, 255, 0.16), transparent 36%),
+        radial-gradient(circle at 88% 18%, rgba(245, 158, 11, 0.14), transparent 34%),
+        radial-gradient(circle at 50% 90%, rgba(37, 99, 235, 0.18), transparent 42%);
+      background-attachment: fixed;
+    }
+    .glass {
+      background: var(--glass);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
+    }
+    .glass-cyan { border-color: var(--border-cyan); }
+    .glass-gold { border-color: var(--border-gold); }
+
+    /* Brand Logo Stre◀mVibe */
+    .brand {
+      display: inline-flex; align-items: center; gap: 2px;
+      font-weight: 800; font-size: 1.3rem; letter-spacing: -0.02em;
+      user-select: none; cursor: pointer; text-decoration: none; color: #fff;
+    }
+    .brand .tri {
+      display: inline-block;
+      background: linear-gradient(135deg, var(--cyan), var(--gold));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 0 8px rgba(0, 212, 255, 0.65));
+      font-size: 1.05em; margin: 0 1px;
+    }
+    .brand .vibe { color: var(--cyan); }
+
+    /* Top Mode Switcher Bar */
+    .top-nav {
+      position: sticky; top: 0; z-index: 60;
+      background: rgba(7, 11, 24, 0.82);
+      backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 16px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    }
+    .mode-pills {
+      display: flex; gap: 6px; background: rgba(255,255,255,0.05);
+      padding: 4px; border-radius: 999px; border: 1px solid var(--border);
+    }
+    .mode-pill {
+      border: none; background: transparent; color: var(--muted);
+      padding: 7px 14px; border-radius: 999px; font-size: 0.82rem; font-weight: 600;
+      cursor: pointer; transition: 0.2s;
+    }
+    .mode-pill.active {
+      background: linear-gradient(135deg, var(--blue), var(--cyan));
+      color: #fff; box-shadow: 0 4px 14px rgba(0, 212, 255, 0.35);
+    }
+    .btn {
+      border: none; cursor: pointer; font-weight: 700; border-radius: 14px;
+      padding: 11px 18px; font-size: 0.9rem; transition: 0.2s; display: inline-flex;
+      align-items: center; justify-content: center; gap: 8px; text-decoration: none;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--blue), var(--cyan));
+      color: #fff; box-shadow: 0 8px 24px rgba(0, 212, 255, 0.3);
+    }
+    .btn-gold {
+      background: linear-gradient(135deg, #F59E0B, #D97706);
+      color: #070B18; box-shadow: 0 8px 24px rgba(245, 158, 11, 0.3);
+    }
+    .btn-glass {
+      background: rgba(255,255,255,0.07); color: #fff; border: 1px solid var(--border);
+    }
+    .btn-danger { background: rgba(239,68,68,0.18); color: #FCA5A5; border: 1px solid rgba(239,68,68,0.4); }
+
+    .container { max-width: 1120px; margin: 0 auto; padding: 20px 16px 96px; }
+    .mobile-shell { max-width: 460px; margin: 0 auto; padding: 16px 14px 100px; }
+    .hidden { display: none !important; }
+
+    /* Inputs */
+    .input, select, textarea {
+      width: 100%; background: rgba(7, 11, 24, 0.65); color: #fff;
+      border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px;
+      font-size: 0.92rem; outline: none; transition: 0.2s; font-family: inherit;
+    }
+    .input:focus, select:focus, textarea:focus { border-color: var(--cyan); box-shadow: 0 0 0 3px rgba(0,212,255,0.15); }
+
+    /* Badges & Grids */
+    .badge {
+      display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px;
+      border-radius: 999px; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.04em;
+    }
+    .badge-cyan { background: rgba(0,212,255,0.14); color: var(--cyan); border: 1px solid rgba(0,212,255,0.35); }
+    .badge-gold { background: rgba(245,158,11,0.15); color: var(--gold); border: 1px solid rgba(245,158,11,0.4); }
+    .badge-green { background: rgba(16,185,129,0.15); color: var(--green); border: 1px solid rgba(16,185,129,0.4); }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; }
+    .stat-card { padding: 16px; }
+    .stat-label { font-size: 0.76rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+    .stat-val { font-size: 1.55rem; font-weight: 800; margin-top: 6px; }
+
+    /* Video Player with Gestures */
+    .player-wrap {
+      position: relative; width: 100%; aspect-ratio: 16/9; background: #000;
+      border-radius: 18px; overflow: hidden; border: 1px solid var(--border-cyan);
+      user-select: none; touch-action: none;
+    }
+    .player-wrap video { width: 100%; height: 100%; object-fit: contain; transition: filter 0.1s; }
+    .gesture-zone {
+      position: absolute; inset: 0; display: grid; grid-template-columns: 1fr 1fr; z-index: 5;
+    }
+    .hud-pill {
+      position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+      z-index: 12; background: rgba(7,11,24,0.82); backdrop-filter: blur(12px);
+      border: 1px solid var(--border-cyan); padding: 10px 18px; border-radius: 999px;
+      font-weight: 700; font-size: 0.9rem; pointer-events: none; opacity: 0; transition: opacity 0.2s;
+    }
+    .hud-pill.show { opacity: 1; }
+    .player-controls {
+      display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between;
+      margin-top: 10px;
+    }
+    .ctrl-chip {
+      background: rgba(255,255,255,0.08); border: 1px solid var(--border); color: #fff;
+      padding: 6px 11px; border-radius: 10px; font-size: 0.78rem; font-weight: 600; cursor: pointer;
+    }
+    .ctrl-chip.active { border-color: var(--cyan); color: var(--cyan); }
+
+    /* Sticky Banner Ad */
+    .sticky-ad {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 50;
+      background: rgba(7, 11, 24, 0.94); border-top: 1px solid var(--border);
+      padding: 8px 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      font-size: 0.78rem; color: var(--muted);
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 100; background: rgba(3, 6, 15, 0.82);
+      backdrop-filter: blur(10px); display: flex; align-items: center; justify-content: center;
+      padding: 16px;
+    }
+    .modal-card { width: 100%; max-width: 440px; max-height: 90vh; overflow-y: auto; padding: 22px; }
+
+    /* Creator Tabs */
+    .tab-row { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 16px; }
+    .tab-btn {
+      white-space: nowrap; background: rgba(255,255,255,0.06); border: 1px solid var(--border);
+      color: var(--muted); padding: 8px 14px; border-radius: 12px; font-size: 0.82rem; font-weight: 700; cursor: pointer;
+    }
+    .tab-btn.active { background: rgba(0,212,255,0.16); color: var(--cyan); border-color: var(--cyan); }
+
+    /* Plan Cards */
+    .plan-card {
+      padding: 15px; border-radius: 16px; border: 1px solid var(--border);
+      background: rgba(255,255,255,0.04); cursor: pointer; transition: 0.2s;
+      display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;
+    }
+    .plan-card.selected { border-color: var(--cyan); background: rgba(0,212,255,0.1); }
+
+    /* Floating Support */
+    .fab-support {
+      position: fixed; right: 16px; bottom: 60px; z-index: 55;
+      background: linear-gradient(135deg, var(--gold), #D97706); color: #070B18;
+      border: none; border-radius: 999px; padding: 11px 16px; font-weight: 800; font-size: 0.84rem;
+      box-shadow: 0 8px 24px rgba(245, 158, 11, 0.4); cursor: pointer;
+    }
+    .toast {
+      position: fixed; top: 72px; left: 50%; transform: translateX(-50%); z-index: 150;
+      background: rgba(15,23,42,0.95); border: 1px solid var(--cyan); color: #fff;
+      padding: 10px 18px; border-radius: 999px; font-size: 0.85rem; font-weight: 600;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.45);
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-size: 0.74rem; text-transform: uppercase; }
+  </style>
+</head>
+<body>
+
+  <!-- Top Navigation -->
+  <header class="top-nav">
+    <div style="display:flex;align-items:center;gap:12px;">
+      <button class="btn btn-glass" style="padding:7px 11px;" onclick="openModal('menuModal')" title="Menu">⋮</button>
+      <a class="brand" onclick="switchMode('app')">Stre<span class="tri">◀</span>m<span class="vibe">Vibe</span></a>
+    </div>
+    <div class="mode-pills">
+      <button class="mode-pill" id="pill-web" onclick="switchMode('web')">🌐 Website</button>
+      <button class="mode-pill active" id="pill-app" onclick="switchMode('app')">📱 App</button>
+      <button class="mode-pill" id="pill-creator" onclick="switchMode('creator')">🎬 Creator</button>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;">
+      <button class="btn btn-gold" style="padding:7px 12px;font-size:0.78rem;" onclick="openModal('premiumModal')" id="navPremiumBtn">👑 Premium</button>
+      <a href="/admin.html" class="btn btn-glass" style="padding:7px 12px;font-size:0.78rem;">🛡️ Admin</a>
+    </div>
+  </header>
+
+  <!-- ==================== 1. PUBLIC WEBSITE MODE ==================== -->
+  <section id="view-web" class="container hidden">
+    <div class="glass glass-cyan" style="padding:32px 24px;text-align:center;margin-bottom:22px;">
+      <span class="badge badge-cyan">CLOUD STREAMING + CREATOR MONETIZATION</span>
+      <h1 style="font-size:clamp(1.8rem,4vw,2.8rem);margin:14px 0 10px;line-height:1.15;">
+        Share Videos. Stream in HD.<br/><span style="color:var(--cyan);">Earn up to $3 / 1,000 Views.</span>
+      </h1>
+      <p style="color:var(--muted);max-width:620px;margin:0 auto 22px;line-height:1.6;">
+        Instant link-to-play HD player with brightness &amp; volume gestures, Google Play Verified Ad-Free Premium, Telegram Upload Bots, and Same-Day UPI / USDT payouts.
+      </p>
+      <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+        <button class="btn btn-primary" onclick="switchMode('app')">▶ Open Web App</button>
+        <button class="btn btn-gold" onclick="switchMode('creator')">🎬 Creator Login / Sign Up</button>
+        <button class="btn btn-glass" onclick="installPWA()">📲 Install Android App</button>
+      </div>
+    </div>
+
+    <!-- Live Income Calculator -->
+    <div class="glass" style="padding:24px;margin-bottom:22px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+        <div>
+          <span class="badge badge-gold">LIVE INCOME CALCULATOR</span>
+          <h2 style="margin-top:8px;">Estimate Your Creator Earnings</h2>
+        </div>
+        <div style="text-align:right;">
+          <div style="font-size:0.78rem;color:var(--muted);">Rate: $3.00 / 1K Views • 1 USD = ₹90</div>
+          <div style="font-size:1.7rem;font-weight:900;color:var(--green);" id="calcINR">₹27,000</div>
+          <div style="font-size:0.85rem;color:var(--cyan);" id="calcUSD">$300.00 USD</div>
+        </div>
+      </div>
+      <input type="range" id="calcSlider" min="1000" max="1000000" step="1000" value="100000" style="width:100%;accent-color:var(--cyan);" oninput="updateCalc()" />
+      <div style="display:flex;justify-content:space-between;font-size:0.82rem;color:var(--muted);margin-top:6px;">
+        <span>1K Views</span>
+        <strong style="color:#fff;" id="calcViews">100,000 Views</strong>
+        <span>1M Views</span>
+      </div>
+    </div>
+
+    <!-- Telegram Ecosystem & 3-Step Guide -->
+    <div class="grid-3">
+      <div class="glass" style="padding:20px;">
+        <span class="badge badge-cyan">BOT 1</span>
+        <h3 style="margin:10px 0 6px;">@StreamVibeUploadBot</h3>
+        <p style="font-size:0.86rem;color:var(--muted);line-height:1.5;">Forward any Telegram video or bulk links to instantly generate shareable Stre◀mVibe links with custom thumbnails.</p>
+      </div>
+      <div class="glass" style="padding:20px;">
+        <span class="badge badge-gold">BOT 2</span>
+        <h3 style="margin:10px 0 6px;">@StreamVibeFinanceBot</h3>
+        <p style="font-size:0.86rem;color:var(--muted);line-height:1.5;">Get real-time daily view earnings, 7% referral alerts, Premium link commissions, and UPI/USDT payout confirmations.</p>
+      </div>
+      <div class="glass" style="padding:20px;">
+        <span class="badge badge-green">SAME-DAY PAYOUTS</span>
+        <h3 style="margin:10px 0 6px;">UPI (₹500) &amp; USDT ($5)</h3>
+        <p style="font-size:0.86rem;color:var(--muted);line-height:1.5;">Low minimum withdrawal with fast verification. Plus earn 5%–15% commission whenever viewers buy Premium from your link.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 2. MOBILE VIEWER APP MODE ==================== -->
+  <section id="view-app" class="mobile-shell">
+    <!-- Instant Stream Card -->
+    <div class="glass glass-cyan" style="padding:20px;margin-bottom:16px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <span class="badge badge-cyan">🔥 NO LOGIN REQUIRED</span>
+        <span class="badge badge-gold" id="userStatusBadge">FREE PLAN</span>
+      </div>
+      <h2 style="font-size:1.25rem;margin-bottom:6px;">Stream Video Instantly</h2>
+      <p style="font-size:0.83rem;color:var(--muted);margin-bottom:14px;">Paste any Stre◀mVibe or direct MP4 link below to play in HD.</p>
+      <div style="display:flex;gap:8px;margin-bottom:12px;">
+        <input class="input" id="videoLinkInput" placeholder="Paste your video link..." value="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4" />
+        <button class="btn btn-glass" style="padding:10px 13px;" onclick="pasteLink()" title="Paste">📋</button>
+      </div>
+      <button class="btn btn-primary" style="width:100%;" onclick="requestWatchVideo()">▶ WATCH &amp; PLAY</button>
+    </div>
+
+    <!-- Built-in Pro Gesture Video Player -->
+    <div id="playerSection" class="glass glass-cyan hidden" style="padding:14px;margin-bottom:16px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <strong style="font-size:0.88rem;" id="playingTitle">HD Cloud Stream</strong>
+        <span class="badge badge-green" id="adPassBadge">UNLOCKED</span>
+      </div>
+      <div class="player-wrap" id="playerWrap">
+        <video id="mainVideo" playsinline controlsList="nodownload"></video>
+        <div class="gesture-zone" id="gestureZone">
+          <div id="zoneLeft"></div>
+          <div id="zoneRight"></div>
+        </div>
+        <div class="hud-pill" id="playerHud">☀️ Brightness 100%</div>
+      </div>
+      <div style="font-size:0.72rem;color:var(--muted);margin-top:6px;text-align:center;">
+        Swipe Left: Brightness • Swipe Right: Volume • Double-Tap: -10s / +10s
+      </div>
+      <div class="player-controls">
+        <button class="ctrl-chip" onclick="togglePlayPause()" id="btnPlayPause">⏸ Pause</button>
+        <button class="ctrl-chip" onclick="cycleQuality()" id="btnQuality">HD 720p</button>
+        <button class="ctrl-chip" onclick="cycleSpeed()" id="btnSpeed">1.0x</button>
+        <button class="ctrl-chip" onclick="cycleAspect()" id="btnAspect">Fit</button>
+        <button class="ctrl-chip" onclick="toggleLock()" id="btnLock">🔓 Lock</button>
+        <button class="ctrl-chip" onclick="goFullscreen()">⛶ Full</button>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;">
+        <button class="btn btn-glass" style="font-size:0.8rem;padding:9px;" onclick="requestOfflineDownload()">⬇ Offline (7d)</button>
+        <button class="btn btn-gold" style="font-size:0.8rem;padding:9px;" onclick="saveToGallery()">👑 Gallery MP4</button>
+      </div>
+    </div>
+
+    <!-- Go Premium Banner -->
+    <div class="glass glass-gold" style="padding:16px;margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;gap:12px;cursor:pointer;" onclick="openModal('premiumModal')">
+      <div>
+        <span class="badge badge-gold">GOOGLE PLAY VERIFIED</span>
+        <h3 style="font-size:1rem;margin-top:6px;">Go 100% Ad-Free + Gallery Save</h3>
+        <p style="font-size:0.78rem;color:var(--muted);">Starts at ₹90/month • UPI AutoPay • Cancel anytime</p>
+      </div>
+      <button class="btn btn-gold" style="padding:8px 14px;font-size:0.8rem;">Upgrade</button>
+    </div>
+
+    <!-- Offline Downloads & Watch History -->
+    <div class="glass" style="padding:16px;margin-bottom:16px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <strong style="font-size:0.92rem;">📥 Offline Downloads (7-Day)</strong>
+        <span style="font-size:0.75rem;color:var(--muted);" id="offlineCount">0 saved</span>
+      </div>
+      <div id="offlineList" style="font-size:0.82rem;color:var(--muted);">No offline videos saved yet.</div>
+    </div>
+
+    <div class="glass" style="padding:16px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <strong style="font-size:0.92rem;">🕒 Watch History</strong>
+        <button class="ctrl-chip" onclick="clearHistory()">Clear</button>
+      </div>
+      <div id="historyList" style="font-size:0.82rem;color:var(--muted);">Videos you watch will show up here.</div>
+    </div>
+  </section>
+
+  <!-- ==================== 3. CREATOR STUDIO MODE ==================== -->
+  <section id="view-creator" class="container hidden">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:16px;">
+      <div>
+        <span class="badge badge-cyan">CREATOR MONETIZATION STUDIO</span>
+        <h2 style="margin-top:6px;">Welcome, <span id="creatorNameLabel">Hayat Creator</span></h2>
+      </div>
+      <button class="btn btn-primary" onclick="openModal('addVideoModal')">+ Add Video Link</button>
+    </div>
+
+    <div class="tab-row">
+      <button class="tab-btn active" onclick="switchCreatorTab('overview', this)">📊 Overview</button>
+      <button class="tab-btn" onclick="switchCreatorTab('videos', this)">🎬 My Videos</button>
+      <button class="tab-btn" onclick="switchCreatorTab('ranks', this)">🏆 Top 150 Ranks</button>
+      <button class="tab-btn" onclick="switchCreatorTab('payouts', this)">🏦 Payouts</button>
+      <button class="tab-btn" onclick="switchCreatorTab('refer', this)">🤝 Refer 7%</button>
+      <button class="tab-btn" onclick="switchCreatorTab('security', this)">⚙️ Bots &amp; Security</button>
+    </div>
+
+    <!-- Tab: Overview -->
+    <div id="ctab-overview">
+      <div class="grid-3" style="margin-bottom:16px;">
+        <div class="glass stat-card glass-cyan">
+          <div class="stat-label">Available Balance</div>
+          <div class="stat-val" style="color:var(--green);" id="cBalance">₹1,450.00</div>
+          <div style="font-size:0.76rem;color:var(--muted);margin-top:4px;" id="cBalanceUSD">$16.11 USD</div>
+        </div>
+        <div class="glass stat-card">
+          <div class="stat-label">Credited Views</div>
+          <div class="stat-val" style="color:var(--cyan);" id="cViews">5,800</div>
+          <div style="font-size:0.76rem;color:var(--muted);margin-top:4px;">Global CPM: <span id="cCpmLabel">₹250</span>/1K</div>
+        </div>
+        <div class="glass stat-card glass-gold">
+          <div class="stat-label">Referral (7%) + Premium Comm.</div>
+          <div class="stat-val" style="color:var(--gold);" id="cBonus">₹315.00</div>
+          <div style="font-size:0.76rem;color:var(--muted);margin-top:4px;">5% / 10% / 15% Tier Active</div>
+        </div>
+      </div>
+      <div class="glass" style="padding:18px;">
+        <h3 style="font-size:1rem;margin-bottom:8px;">Monetization Breakdown</h3>
+        <p style="font-size:0.84rem;color:var(--muted);line-height:1.6;">
+          Every verified view through your Stre◀mVibe links earns at the active Global CPM rate set in Admin Panel. When a viewer upgrades to Google Play Verified Premium via your link, you automatically earn <strong>5% (Monthly ₹90)</strong>, <strong>10% (3 Months ₹230)</strong>, or <strong>15% (Yearly ₹700)</strong>.
+        </p>
+      </div>
+    </div>
+
+    <!-- Tab: Videos -->
+    <div id="ctab-videos" class="hidden">
+      <div class="glass" style="padding:16px;overflow-x:auto;">
+        <table>
+          <thead><tr><th>Title</th><th>Views</th><th>Status</th><th>Action</th></tr></thead>
+          <tbody id="creatorVideoTable"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Tab: Ranks -->
+    <div id="ctab-ranks" class="hidden">
+      <div class="glass" style="padding:16px;">
+        <h3 style="margin-bottom:10px;">🏆 Weekly Top 150 Leaderboard</h3>
+        <table>
+          <thead><tr><th>Rank</th><th>Creator</th><th>Weekly Views</th><th>Est. Earnings</th></tr></thead>
+          <tbody>
+            <tr><td>🥇 #1</td><td>RuhaniMedia</td><td>412,500</td><td style="color:var(--green);">₹1,03,125</td></tr>
+            <tr><td>🥈 #2</td><td>CinemaVault_IN</td><td>289,100</td><td style="color:var(--green);">₹72,275</td></tr>
+            <tr><td>🥉 #3</td><td>ClipMaster99</td><td>194,400</td><td style="color:var(--green);">₹48,600</td></tr>
+            <tr style="background:rgba(0,212,255,0.08);"><td>#42</td><td><strong>You (Hayat Creator)</strong></td><td id="rankMyViews">5,800</td><td style="color:var(--cyan);" id="rankMyEarn">₹1,450</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Tab: Payouts -->
+    <div id="ctab-payouts" class="hidden">
+      <div class="grid-2">
+        <div class="glass" style="padding:18px;">
+          <h3 style="margin-bottom:12px;">Request Same-Day Withdrawal</h3>
+          <label style="font-size:0.78rem;color:var(--muted);">Method</label>
+          <select id="payoutMethod" style="margin:6px 0 12px;">
+            <option value="UPI">INR — UPI (Min ₹500)</option>
+            <option value="USDT_TRC20">USD — USDT TRC20 (Min $5)</option>
+            <option value="BINANCE">USD — Binance Pay (Min $5)</option>
+            <option value="PAYPAL">USD — PayPal (Min $5)</option>
+          </select>
+          <label style="font-size:0.78rem;color:var(--muted);">UPI ID / Wallet Address</label>
+          <input class="input" id="payoutDest" placeholder="name@upi or TRC20 address" style="margin:6px 0 12px;" />
+          <label style="font-size:0.78rem;color:var(--muted);">Amount (₹)</label>
+          <input class="input" id="payoutAmount" type="number" value="500" style="margin:6px 0 14px;" />
+          <button class="btn btn-primary" style="width:100%;" onclick="submitPayout()">Withdraw Now</button>
+        </div>
+        <div class="glass" style="padding:18px;">
+          <h3 style="margin-bottom:12px;">Withdrawal History</h3>
+          <div id="payoutHistoryList" style="font-size:0.84rem;color:var(--muted);">No withdrawals yet.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab: Refer 7% -->
+    <div id="ctab-refer" class="hidden">
+      <div class="glass glass-gold" style="padding:20px;">
+        <h3>🤝 Invite Creators — Earn 7% Lifetime Bonus</h3>
+        <p style="font-size:0.85rem;color:var(--muted);margin:8px 0 14px;">Share your referral code. You earn 7% of every invited creator's lifetime view earnings without reducing their payout.</p>
+        <div style="display:flex;gap:10px;max-width:380px;">
+          <input class="input" value="SV-1D28A9" readonly id="refCodeInput" />
+          <button class="btn btn-gold" onclick="copyText('SV-1D28A9', 'Referral code copied!')">Copy</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab: Bots & Security -->
+    <div id="ctab-security" class="hidden">
+      <div class="grid-2">
+        <div class="glass" style="padding:18px;">
+          <h3>🤖 Connected Telegram Bots</h3>
+          <p style="font-size:0.84rem;color:var(--muted);margin:8px 0 12px;">Upload Bot: <strong>@StreamVibeUploadBot</strong><br/>Finance Bot: <strong>@StreamVibeFinanceBot</strong></p>
+          <button class="btn btn-glass" onclick="showToast('Bot link token copied!')">Connect Telegram Account</button>
+        </div>
+        <div class="glass" style="padding:18px;border-color:rgba(239,68,68,0.35);">
+          <h3 style="color:#FCA5A5;">Delete Account (Play Store Compliance)</h3>
+          <p style="font-size:0.82rem;color:var(--muted);margin:8px 0 12px;">Includes a <strong>3-Day Grace Period</strong>. You can recover your account anytime within 72 hours.</p>
+          <button class="btn btn-danger" id="deleteAccBtn" onclick="toggleDeleteAccount()">Request Account Deletion</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== MODALS ==================== -->
+
+  <!-- Rewarded Ad Modal -->
+  <div id="rewardAdModal" class="modal-backdrop hidden">
+    <div class="glass glass-gold modal-card" style="text-align:center;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <span class="badge badge-gold">📺 REWARDED AD</span>
+        <button class="ctrl-chip" onclick="attemptCloseAd()">✕ Close</button>
+      </div>
+      <div id="adStageGate">
+        <h3 style="margin-bottom:8px;" id="adGateTitle">Unlock HD Video</h3>
+        <p style="font-size:0.84rem;color:var(--muted);margin-bottom:16px;">Watch a short sponsored video to unlock instant HD playback, or upgrade to Premium for 100% Ad-Free streaming.</p>
+        <button class="btn btn-primary" style="width:100%;margin-bottom:10px;" onclick="startRewardAdCountdown()">▶ Watch Rewarded Ad (<span id="adSecLabel">5</span>s)</button>
+        <button class="btn btn-gold" style="width:100%;" onclick="closeModal('rewardAdModal');openModal('premiumModal')">👑 Go Ad-Free (₹90/mo)</button>
+      </div>
+      <div id="adStagePlaying" class="hidden">
+        <div style="background:linear-gradient(135deg,#1E293B,#0F172A);border:1px solid var(--border-cyan);border-radius:14px;padding:28px 16px;margin-bottom:14px;">
+          <div style="font-size:0.74rem;color:var(--cyan);letter-spacing:0.08em;">ADMOB REWARDED SPONSOR</div>
+          <h3 style="margin:8px 0;">StreamVibe Cloud Partners</h3>
+          <p style="font-size:0.8rem;color:var(--muted);">Reward granted in <strong style="color:var(--gold);font-size:1.1rem;" id="adCountdownNum">5</strong>s...</p>
+        </div>
+        <div id="adWarnMsg" class="hidden" style="color:#FCA5A5;font-size:0.8rem;margin-bottom:8px;">⚠️ Closing early will forfeit your reward! Wait for the timer.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Premium Google Play AutoPay Modal -->
+  <div id="premiumModal" class="modal-backdrop hidden">
+    <div class="glass glass-cyan modal-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <div>
+          <strong style="font-size:1.1rem;">Stre◀mVibe Premium</strong>
+          <div style="font-size:0.75rem;color:var(--cyan);">Google Play Verified AutoPay Plans</div>
+        </div>
+        <button class="ctrl-chip" onclick="closeModal('premiumModal')">✕</button>
+      </div>
+      <ul style="font-size:0.82rem;color:var(--muted);margin:0 0 14px 18px;line-height:1.65;">
+        <li><strong>Zero Ads Everywhere:</strong> No Pre-Play, Download, or Banner ads</li>
+        <li><strong>Save to Phone Gallery:</strong> Permanent MP4 download</li>
+        <li><strong>Google Play Protected:</strong> UPI AutoPay, Cards &amp; Play Balance</li>
+      </ul>
+
+      <div class="plan-card selected" onclick="selectPlan('monthly', 90, this)">
+        <div><strong>Monthly</strong><div style="font-size:0.75rem;color:var(--muted);">Flexible • Cancel anytime</div></div>
+        <div style="text-align:right;"><strong style="color:var(--cyan);">₹90.00</strong><div style="font-size:0.7rem;color:var(--muted);">/ month</div></div>
+      </div>
+      <div class="plan-card" onclick="selectPlan('quarterly', 230, this)">
+        <div><strong>3 Months</strong> <span class="badge badge-green">SAVE 15%</span><div style="font-size:0.75rem;color:var(--muted);">Just ₹77/month</div></div>
+        <div style="text-align:right;"><strong style="color:var(--cyan);">₹230.00</strong><div style="font-size:0.7rem;color:var(--muted);">/ 3 months</div></div>
+      </div>
+      <div class="plan-card" onclick="selectPlan('yearly', 700, this)">
+        <div><strong>Yearly</strong> <span class="badge badge-gold">BEST VALUE</span><div style="font-size:0.75rem;color:var(--muted);">Just ₹58/month</div></div>
+        <div style="text-align:right;"><strong style="color:var(--gold);">₹700.00</strong><div style="font-size:0.7rem;color:var(--muted);">/ year</div></div>
+      </div>
+
+      <div style="display:flex;gap:8px;margin:12px 0;">
+        <input class="input" id="couponInput" placeholder="Promo coupon (e.g. STREAMVIBE50)" />
+        <button class="btn btn-glass" onclick="applyCoupon()">Apply</button>
+      </div>
+
+      <button class="btn btn-primary" style="width:100%;margin-bottom:8px;" id="googlePlayPayBtn" onclick="checkoutGooglePlay()">Continue with Google Play • ₹90.00</button>
+      <button class="btn btn-glass" style="width:100%;font-size:0.8rem;" onclick="showToast('Checking Google Play purchase history...')">↻ Restore Purchase</button>
+      <p style="font-size:0.68rem;color:var(--muted);margin-top:12px;line-height:1.45;text-align:center;">
+        Billed securely via Google Play (UPI AutoPay, Cards, Play Balance) under RBI recurring guidelines with 24-hour pre-debit notice. Cancel anytime in Google Play Store → Payments &amp; subscriptions.
+      </p>
+    </div>
+  </div>
+
+  <!-- Add Video Modal -->
+  <div id="addVideoModal" class="modal-backdrop hidden">
+    <div class="glass modal-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <strong>Add New Video Link</strong>
+        <button class="ctrl-chip" onclick="closeModal('addVideoModal')">✕</button>
+      </div>
+      <input class="input" id="newVidTitle" placeholder="Video Title" style="margin-bottom:10px;" />
+      <input class="input" id="newVidUrl" placeholder="Direct MP4 / Cloud Storage URL" style="margin-bottom:14px;" />
+      <button class="btn btn-primary" style="width:100%;" onclick="addCreatorVideo()">Save &amp; Generate Share Link</button>
+    </div>
+  </div>
+
+  <!-- 3-Dots Menu Modal -->
+  <div id="menuModal" class="modal-backdrop hidden">
+    <div class="glass modal-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <strong>Stre◀mVibe Menu</strong>
+        <button class="ctrl-chip" onclick="closeModal('menuModal')">✕</button>
+      </div>
+      <div style="display:grid;gap:10px;">
+        <button class="btn btn-glass" onclick="closeModal('menuModal');switchMode('web')">🌐 Official Website &amp; Calculator</button>
+        <button class="btn btn-glass" onclick="closeModal('menuModal');switchMode('creator')">🎬 Creator Monetization Studio</button>
+        <button class="btn btn-glass" onclick="closeModal('menuModal');openModal('premiumModal')">👑 Google Play Premium Plans</button>
+        <button class="btn btn-glass" onclick="showToast('Opening Official Telegram Channel...')">✈️ Join Official Telegram</button>
+        <a href="/admin.html" class="btn btn-glass">🛡️ Admin Panel</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Live Support Modal -->
+  <div id="supportModal" class="modal-backdrop hidden">
+    <div class="glass modal-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <strong>💬 Live Support Chat</strong>
+        <button class="ctrl-chip" onclick="closeModal('supportModal')">✕</button>
+      </div>
+      <div id="supportChatBox" style="max-height:220px;overflow-y:auto;display:grid;gap:8px;margin-bottom:12px;font-size:0.83rem;"></div>
+      <div style="display:flex;gap:8px;">
+        <input class="input" id="supportMsgInput" placeholder="Write message to Admin..." />
+        <button class="btn btn-primary" onclick="sendSupportMsg()">Send</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating Support & Sticky Banner Ad -->
+  <button class="fab-support" onclick="openModal('supportModal')">💬 Support</button>
+  <div class="sticky-ad" id="stickyBannerAd">
+    <span>📢 <strong>AdMob Banner:</strong> Watch HD movies ad-free with Stre◀mVibe Premium</span>
+    <button class="ctrl-chip" onclick="openModal('premiumModal')">Remove Ads</button>
+  </div>
+  <div id="toast" class="toast hidden"></div>
+
+  <script>
+    // Shared LocalStorage State (synced with admin.html)
+    const DEFAULT_STATE = {
+      cpm: 250,
+      ads: { prePlay: true, downloadAd: true, stickyBanner: true, timer: 5, frequency: 'every', unitId: 'ca-app-pub-3940256099942544/5224354917', impressions: 1240, revenue: 412.50 },
+      premium: false,
+      coupons: [{ code: 'STREAMVIBE50', days: 30, discount: 50 }, { code: 'FREE7DAYS', days: 7, discount: 100 }],
+      creator: { name: 'Hayat Creator', views: 5800, balance: 1450, bonus: 315, deletePending: false },
+      videos: [
+        { id: 'sv_101', title: 'Big Buck Bunny (1080p Demo)', url: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4', views: 3400, active: true },
+        { id: 'sv_102', title: 'Sintel HD Trailer', url: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/Sintel.mp4', views: 2400, active: true }
+      ],
+      payouts: [
+        { id: 'PAY-901', method: 'UPI', dest: 'hayat@upi', amount: 850, status: 'Paid', date: '2026-12-19' }
+      ],
+      history: [],
+      offline: [],
+      support: [
+        { from: 'Admin', text: 'Welcome to Stre◀mVibe Support! Ask us anything about payouts, uploads, or Premium.' }
+      ]
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem('streamvibe_state_v1');
+        return raw ? { ...DEFAULT_STATE, ...JSON.parse(raw) } : structuredClone(DEFAULT_STATE);
+      } catch { return structuredClone(DEFAULT_STATE); }
+    }
+    function saveState() {
+      localStorage.setItem('streamvibe_state_v1', JSON.stringify(state));
+      renderAll();
+    }
+    let state = loadState();
+    let selectedPlan = { id: 'monthly', price: 90 };
+    let pendingAdAction = null;
+    let adTimerHandle = null;
+    let adCountdown = 5;
+    let brightness = 100;
+    let isLocked = false;
+    const speeds = [0.75, 1.0, 1.25, 1.5, 2.0]; let speedIdx = 1;
+    const quals = ['360p', '480p', '720p', '1080p']; let qualIdx = 2;
+    const aspects = ['contain', 'cover', 'fill']; let aspectIdx = 0;
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg; t.classList.remove('hidden');
+      clearTimeout(window._t); window._t = setTimeout(() => t.classList.add('hidden'), 2600);
+    }
+    function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
+    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+    function copyText(txt, msg) { navigator.clipboard?.writeText(txt); showToast(msg || 'Copied!'); }
+
+    function switchMode(mode) {
+      ['web', 'app', 'creator'].forEach(m => {
+        document.getElementById('view-' + m).classList.toggle('hidden', m !== mode);
+        document.getElementById('pill-' + m).classList.toggle('active', m === mode);
+      });
+      renderAll();
+    }
+
+    function switchCreatorTab(tab, btn) {
+      ['overview', 'videos', 'ranks', 'payouts', 'refer', 'security'].forEach(t => {
+        document.getElementById('ctab-' + t).classList.toggle('hidden', t !== tab);
+      });
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+    }
+
+    // Website Calculator
+    function updateCalc() {
+      const views = Number(document.getElementById('calcSlider').value);
+      const usd = (views / 1000) * 3;
+      const inr = Math.round(usd * 90);
+      document.getElementById('calcViews').textContent = views.toLocaleString('en-IN') + ' Views';
+      document.getElementById('calcUSD').textContent = '$' + usd.toLocaleString('en-US', { minimumFractionDigits: 2 }) + ' USD';
+      document.getElementById('calcINR').textContent = '₹' + inr.toLocaleString('en-IN');
+    }
+
+    async function pasteLink() {
+      try {
+        const txt = await navigator.clipboard.readText();
+        if (txt) document.getElementById('videoLinkInput').value = txt;
+        showToast('Link pasted!');
+      } catch { showToast('Paste link manually in the box.'); }
+    }
+
+    // Rewarded Ad Gate
+    function requestWatchVideo() {
+      const url = document.getElementById('videoLinkInput').value.trim();
+      if (!url) return showToast('Please paste a video link first!');
+      if (state.premium || !state.ads.prePlay) {
+        playVideoNow(url);
+      } else {
+        pendingAdAction = () => playVideoNow(url);
+        openRewardAdModal('Unlock HD Video Playback');
+      }
+    }
+
+    function requestOfflineDownload() {
+      if (state.premium || !state.ads.downloadAd) {
+        completeOfflineDownload();
+      } else {
+        pendingAdAction = completeOfflineDownload;
+        openRewardAdModal('Unlock 7-Day Offline Download');
+      }
+    }
+
+    function openRewardAdModal(title) {
+      document.getElementById('adGateTitle').textContent = title;
+      document.getElementById('adSecLabel').textContent = state.ads.timer || 5;
+      document.getElementById('adStageGate').classList.remove('hidden');
+      document.getElementById('adStagePlaying').classList.add('hidden');
+      document.getElementById('adWarnMsg').classList.add('hidden');
+      openModal('rewardAdModal');
+    }
+
+    function startRewardAdCountdown() {
+      adCountdown = Number(state.ads.timer) || 5;
+      document.getElementById('adStageGate').classList.add('hidden');
+      document.getElementById('adStagePlaying').classList.remove('hidden');
+      document.getElementById('adCountdownNum').textContent = adCountdown;
+      clearInterval(adTimerHandle);
+      adTimerHandle = setInterval(() => {
+        adCountdown--;
+        document.getElementById('adCountdownNum').textContent = Math.max(0, adCountdown);
+        if (adCountdown <= 0) {
+          clearInterval(adTimerHandle);
+          state.ads.impressions += 1;
+          state.ads.revenue = Number((state.ads.revenue + 0.35).toFixed(2));
+          saveState();
+          closeModal('rewardAdModal');
+          if (pendingAdAction) pendingAdAction();
+          pendingAdAction = null;
+        }
+      }, 1000);
+    }
+
+    function attemptCloseAd() {
+      if (!document.getElementById('adStagePlaying').classList.contains('hidden') && adCountdown > 0) {
+        document.getElementById('adWarnMsg').classList.remove('hidden');
+        return;
+      }
+      clearInterval(adTimerHandle);
+      closeModal('rewardAdModal');
+    }
+
+    function playVideoNow(url) {
+      const vid = document.getElementById('mainVideo');
+      vid.src = url;
+      document.getElementById('playerSection').classList.remove('hidden');
+      document.getElementById('playingTitle').textContent = url.split('/').pop() || 'HD Cloud Stream';
+      vid.play().catch(() => {});
+      // Record view & history
+      state.creator.views += 1;
+      state.creator.balance = Number((state.creator.balance + (state.cpm / 1000)).toFixed(2));
+      state.history.unshift({ url, time: new Date().toLocaleTimeString() });
+      state.history = state.history.slice(0, 8);
+      saveState();
+      showToast('Streaming in HD!');
+    }
+
+    function completeOfflineDownload() {
+      const url = document.getElementById('mainVideo').src;
+      if (!url) return;
+      state.offline.unshift({ title: url.split('/').pop() || 'Offline Video', expires: 'Expires in 7 days' });
+      saveState();
+      showToast('Saved to Offline Downloads (7-Day Cache)!');
+    }
+
+    function saveToGallery() {
+      if (!state.premium) {
+        showToast('Gallery MP4 Download is a Premium feature!');
+        return openModal('premiumModal');
+      }
+      showToast('Downloading MP4 directly to Phone Gallery (Movies/StreamVibe)...');
+    }
+
+    // Pro Player Controls & Gestures
+    function showHud(text) {
+      const hud = document.getElementById('playerHud');
+      hud.textContent = text; hud.classList.add('show');
+      clearTimeout(window._hudT); window._hudT = setTimeout(() => hud.classList.remove('show'), 900);
+    }
+    function togglePlayPause() {
+      const v = document.getElementById('mainVideo');
+      if (v.paused) { v.play(); document.getElementById('btnPlayPause').textContent = '⏸ Pause'; }
+      else { v.pause(); document.getElementById('btnPlayPause').textContent = '▶ Play'; }
+    }
+    function cycleQuality() {
+      qualIdx = (qualIdx + 1) % quals.length;
+      document.getElementById('btnQuality').textContent = 'HD ' + quals[qualIdx];
+      showHud('Quality: ' + quals[qualIdx]);
+    }
+    function cycleSpeed() {
+      speedIdx = (speedIdx + 1) % speeds.length;
+      document.getElementById('mainVideo').playbackRate = speeds[speedIdx];
+      document.getElementById('btnSpeed').textContent = speeds[speedIdx] + 'x';
+      showHud('Speed: ' + speeds[speedIdx] + 'x');
+    }
+    function cycleAspect() {
+      aspectIdx = (aspectIdx + 1) % aspects.length;
+      document.getElementById('mainVideo').style.objectFit = aspects[aspectIdx];
+      const labels = ['Fit', 'Zoom', 'Stretch'];
+      document.getElementById('btnAspect').textContent = labels[aspectIdx];
+      showHud('Aspect: ' + labels[aspectIdx]);
+    }
+    function toggleLock() {
+      isLocked = !isLocked;
+      document.getElementById('btnLock').textContent = isLocked ? '🔒 Locked' : '🔓 Lock';
+      showHud(isLocked ? '🔒 Screen Locked' : '🔓 Screen Unlocked');
+    }
+    function goFullscreen() {
+      const w = document.getElementById('playerWrap');
+      if (w.requestFullscreen) w.requestFullscreen();
+    }
+
+    // Touch/Pointer Gestures (Left = Brightness, Right = Volume, Double Tap = -10s/+10s)
+    (function initGestures() {
+      const zone = document.getElementById('gestureZone');
+      let startY = 0, side = 'left', lastTap = 0;
+      zone.addEventListener('pointerdown', (e) => {
+        if (isLocked) return showHud('🔒 Unlock screen first');
+        startY = e.clientY;
+        const rect = zone.getBoundingClientRect();
+        side = (e.clientX - rect.left) < rect.width / 2 ? 'left' : 'right';
+        const now = Date.now();
+        if (now - lastTap < 300) {
+          const v = document.getElementById('mainVideo');
+          if (side === 'left') { v.currentTime = Math.max(0, v.currentTime - 10); showHud('⏪ -10s'); }
+          else { v.currentTime = Math.min(v.duration || 999, v.currentTime + 10); showHud('⏩ +10s'); }
+        }
+        lastTap = now;
+      });
+      zone.addEventListener('pointermove', (e) => {
+        if (isLocked || e.buttons === 0) return;
+        const dy = startY - e.clientY;
+        if (Math.abs(dy) < 12) return;
+        startY = e.clientY;
+        const v = document.getElementById('mainVideo');
+        if (side === 'left') {
+          brightness = Math.max(20, Math.min(100, brightness + (dy > 0 ? 5 : -5)));
+          v.style.filter = `brightness(${brightness}%)`;
+          showHud(`☀️ Brightness ${brightness}%`);
+        } else {
+          v.volume = Math.max(0, Math.min(1, v.volume + (dy > 0 ? 0.05 : -0.05)));
+          showHud(`🔊 Volume ${Math.round(v.volume * 100)}%`);
+        }
+      });
+    })();
+
+    // Google Play Premium & Coupons
+    function selectPlan(id, price, el) {
+      selectedPlan = { id, price };
+      document.querySelectorAll('.plan-card').forEach(c => c.classList.remove('selected'));
+      el.classList.add('selected');
+      document.getElementById('googlePlayPayBtn').textContent = `Continue with Google Play • ₹${price}.00`;
+    }
+    function applyCoupon() {
+      const code = document.getElementById('couponInput').value.trim().toUpperCase();
+      const found = state.coupons.find(c => c.code === code);
+      if (!found) return showToast('Invalid or expired coupon code.');
+      if (found.discount >= 100) {
+        state.premium = true; saveState(); closeModal('premiumModal');
+        return showToast(`🎉 ${found.code} applied! Free ${found.days}-Day Premium unlocked!`);
+      }
+      const discounted = Math.round(selectedPlan.price * (1 - found.discount / 100));
+      document.getElementById('googlePlayPayBtn').textContent = `Continue with Google Play • ₹${discounted}.00`;
+      showToast(`Coupon ${found.code} applied (${found.discount}% OFF)!`);
+    }
+    async function checkoutGooglePlay() {
+      // Digital Goods API hook for Play Store TWA
+      if ('getDigitalGoodsService' in window) {
+        try {
+          const service = await window.getDigitalGoodsService('https://play.google.com/billing');
+          if (service) showToast('Launching Google Play Billing...');
+        } catch {}
+      }
+      state.premium = true;
+      saveState();
+      closeModal('premiumModal');
+      showToast('👑 Google Play AutoPay Active! 100% Ad-Free unlocked.');
+    }
+
+    // Creator Actions
+    function addCreatorVideo() {
+      const title = document.getElementById('newVidTitle').value.trim();
+      const url = document.getElementById('newVidUrl').value.trim();
+      if (!title || !url) return showToast('Enter title and video URL.');
+      state.videos.unshift({ id: 'sv_' + Math.floor(100 + Math.random()*900), title, url, views: 0, active: true });
+      saveState();
+      closeModal('addVideoModal');
+      showToast('Video added & share link ready!');
+    }
+    function submitPayout() {
+      const method = document.getElementById('payoutMethod').value;
+      const dest = document.getElementById('payoutDest').value.trim();
+      const amount = Number(document.getElementById('payoutAmount').value);
+      if (!dest) return showToast('Enter UPI ID or Wallet address.');
+      if (amount < 500) return showToast('Minimum withdrawal is ₹500 ($5).');
+      if (amount > state.creator.balance) return showToast('Insufficient balance.');
+      state.creator.balance = Number((state.creator.balance - amount).toFixed(2));
+      state.payouts.unshift({ id: 'PAY-' + Math.floor(1000+Math.random()*9000), method, dest, amount, status: 'Pending', date: new Date().toISOString().slice(0,10) });
+      saveState();
+      showToast('Withdrawal request sent to Admin Queue!');
+    }
+    function toggleDeleteAccount() {
+      state.creator.deletePending = !state.creator.deletePending;
+      saveState();
+      showToast(state.creator.deletePending ? 'Deletion scheduled (3-Day Grace Period active).' : 'Account recovered!');
+    }
+    function clearHistory() { state.history = []; saveState(); showToast('History cleared.'); }
+    function sendSupportMsg() {
+      const inp = document.getElementById('supportMsgInput');
+      const txt = inp.value.trim();
+      if (!txt) return;
+      state.support.push({ from: 'You', text: txt });
+      inp.value = '';
+      saveState();
+    }
+
+    // PWA Install Prompt
+    let deferredPrompt;
+    window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredPrompt = e; });
+    function installPWA() {
+      if (deferredPrompt) { deferredPrompt.prompt(); }
+      else { showToast('Tap browser menu → "Add to Home Screen" to install Stre◀mVibe!'); }
+    }
+
+    function renderAll() {
+      // Premium status & Sticky Ad
+      document.getElementById('userStatusBadge').textContent = state.premium ? '👑 PREMIUM AD-FREE' : 'FREE PLAN';
+      document.getElementById('navPremiumBtn').textContent = state.premium ? '👑 Active' : '👑 Premium';
+      document.getElementById('stickyBannerAd').classList.toggle('hidden', state.premium || !state.ads.stickyBanner);
+
+      // Creator metrics
+      document.getElementById('cBalance').textContent = '₹' + state.creator.balance.toLocaleString('en-IN', { minimumFractionDigits: 2 });
+      document.getElementById('cBalanceUSD').textContent = '$' + (state.creator.balance / 90).toFixed(2) + ' USD';
+      document.getElementById('cViews').textContent = state.creator.views.toLocaleString('en-IN');
+      document.getElementById('cCpmLabel').textContent = '₹' + state.cpm;
+      document.getElementById('cBonus').textContent = '₹' + state.creator.bonus.toLocaleString('en-IN', { minimumFractionDigits: 2 });
+      document.getElementById('rankMyViews').textContent = state.creator.views.toLocaleString('en-IN');
+      document.getElementById('rankMyEarn').textContent = '₹' + Math.round(state.creator.balance).toLocaleString('en-IN');
+      document.getElementById('deleteAccBtn').textContent = state.creator.deletePending ? 'Recover Account (72h Left)' : 'Request Account Deletion';
+
+      // Videos table
+      document.getElementById('creatorVideoTable').innerHTML = state.videos.map(v => `
+        <tr>
+          <td><strong>${v.title}</strong></td>
+          <td>${v.views.toLocaleString('en-IN')}</td>
+          <td><span class="badge ${v.active ? 'badge-green' : 'badge-gold'}">${v.active ? 'Active' : 'Paused'}</span></td>
+          <td><button class="ctrl-chip" onclick="copyText('${location.origin}/?v=${v.id}', 'Share link copied!')">Copy Link</button></td>
+        </tr>
+      `).join('');
+
+      // Payouts
+      document.getElementById('payoutHistoryList').innerHTML = state.payouts.length
+        ? state.payouts.map(p => `<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);"><span><strong>${p.method}</strong> (${p.dest})<br/><small style="color:var(--muted);">${p.date}</small></span><span style="text-align:right;"><strong>₹${p.amount}</strong><br/><span class="badge ${p.status==='Paid'?'badge-green':'badge-gold'}">${p.status}</span></span></div>`).join('')
+        : 'No withdrawals yet.';
+
+      // Offline & History
+      document.getElementById('offlineCount').textContent = state.offline.length + ' saved';
+      document.getElementById('offlineList').innerHTML = state.offline.length
+        ? state.offline.map(o => `<div style="padding:6px 0;border-bottom:1px solid var(--border);">🎬 ${o.title} <span style="color:var(--cyan);font-size:0.72rem;">(${o.expires})</span></div>`).join('')
+        : 'No offline videos saved yet.';
+      document.getElementById('historyList').innerHTML = state.history.length
+        ? state.history.map(h => `<div style="padding:6px 0;border-bottom:1px solid var(--border);cursor:pointer;" onclick="document.getElementById('videoLinkInput').value='${h.url}';requestWatchVideo()">▶ ${h.url.split('/').pop()} <span style="color:var(--muted);font-size:0.72rem;">• ${h.time}</span></div>`).join('')
+        : 'Videos you watch will show up here.';
+
+      // Support chat
+      document.getElementById('supportChatBox').innerHTML = state.support.map(m => `
+        <div style="padding:8px 12px;border-radius:12px;background:${m.from==='You'?'rgba(0,212,255,0.16)':'rgba(255,255,255,0.06)'};border:1px solid var(--border);">
+          <strong style="font-size:0.74rem;color:${m.from==='You'?'var(--cyan)':'var(--gold)'};">${m.from}</strong>
+          <div>${m.text}</div>
+        </div>
+      `).join('');
+    }
+
+    // Register Service Worker for Play Store TWA / PWA
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('/sw.js').catch(() => {});
+    }
+    renderAll();
+  </script>
+</body>
+</html>

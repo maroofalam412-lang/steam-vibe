@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Stre◀mVibe — Admin Control Panel</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <style>
+    :root {
+      --bg: #070B18; --glass: rgba(15,23,42,0.68); --border: rgba(255,255,255,0.12);
+      --cyan: #00D4FF; --blue: #2563EB; --gold: #F59E0B; --green: #10B981; --red: #EF4444;
+      --text: #F8FAFC; --muted: #94A3B8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', system-ui, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh;
+      background-image: radial-gradient(circle at 15% 10%, rgba(0,212,255,0.14), transparent 35%), radial-gradient(circle at 85% 20%, rgba(245,158,11,0.12), transparent 35%);
+    }
+    .glass { background: var(--glass); backdrop-filter: blur(18px); border: 1px solid var(--border); border-radius: 18px; padding: 20px; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; padding: 14px 20px; border-bottom: 1px solid var(--border); background: rgba(7,11,24,0.85); position: sticky; top: 0; z-index: 20; }
+    .brand { font-weight: 800; font-size: 1.25rem; color: #fff; text-decoration: none; }
+    .brand .tri { color: var(--cyan); }
+    .container { max-width: 1120px; margin: 0 auto; padding: 20px 16px 60px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-bottom: 18px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; margin-bottom: 18px; }
+    .input, select, textarea { width: 100%; background: rgba(7,11,24,0.7); color: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; font-size: 0.9rem; margin-top: 6px; margin-bottom: 12px; }
+    .btn { border: none; border-radius: 12px; padding: 10px 16px; font-weight: 700; cursor: pointer; font-size: 0.86rem; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
+    .btn-primary { background: linear-gradient(135deg, var(--blue), var(--cyan)); color: #fff; }
+    .btn-gold { background: linear-gradient(135deg, var(--gold), #D97706); color: #070B18; }
+    .btn-green { background: rgba(16,185,129,0.2); color: var(--green); border: 1px solid var(--green); }
+    .btn-red { background: rgba(239,68,68,0.2); color: #FCA5A5; border: 1px solid var(--red); }
+    .btn-glass { background: rgba(255,255,255,0.08); color: #fff; border: 1px solid var(--border); }
+    .hidden { display: none !important; }
+    label { font-size: 0.78rem; color: var(--muted); display: block; }
+    .row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border); gap: 10px; }
+    .toggle { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border); }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/">Stre<span class="tri">◀</span>m<span style="color:var(--cyan);">Vibe</span> <span style="font-size:0.8rem;color:var(--gold);">ADMIN</span></a>
+    <a href="/" class="btn btn-glass">← Back to App</a>
+  </header>
+
+  <!-- Admin Login Gate -->
+  <div id="loginGate" class="container" style="max-width:400px;margin-top:60px;">
+    <div class="glass">
+      <h2 style="margin-bottom:6px;">🛡️ Admin Login</h2>
+      <p style="font-size:0.82rem;color:var(--muted);margin-bottom:14px;">Default password: <code>admin123</code> (Change via Netlify Env Var <code>ADMIN_PASSWORD</code>)</p>
+      <label>Admin Password</label>
+      <input class="input" type="password" id="adminPassInput" value="admin123" />
+      <button class="btn btn-primary" style="width:100%;" onclick="verifyAdmin()">Unlock Admin Panel</button>
+    </div>
+  </div>
+
+  <!-- Main Admin Dashboard -->
+  <main id="adminDash" class="container hidden">
+    <div class="grid-3">
+      <div class="glass">
+        <div style="font-size:0.75rem;color:var(--muted);">REWARDED AD VIEWS</div>
+        <div style="font-size:1.6rem;font-weight:800;color:var(--cyan);margin-top:4px;" id="aAdViews">0</div>
+      </div>
+      <div class="glass">
+        <div style="font-size:0.75rem;color:var(--muted);">EST. AD REVENUE</div>
+        <div style="font-size:1.6rem;font-weight:800;color:var(--green);margin-top:4px;" id="aAdRev">₹0</div>
+      </div>
+      <div class="glass">
+        <div style="font-size:0.75rem;color:var(--muted);">GLOBAL CREATOR CPM</div>
+        <div style="font-size:1.6rem;font-weight:800;color:var(--gold);margin-top:4px;" id="aCpmShow">₹250</div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <!-- Ads & AdMob Control -->
+      <div class="glass">
+        <h3 style="margin-bottom:10px;">📺 Ads &amp; AdMob Control</h3>
+        <div class="toggle"><span>Pre-Play Rewarded Ad</span><input type="checkbox" id="chkPrePlay" onchange="saveAdsConfig()" /></div>
+        <div class="toggle"><span>Offline Download Rewarded Ad</span><input type="checkbox" id="chkDlAd" onchange="saveAdsConfig()" /></div>
+        <div class="toggle"><span>Sticky Bottom Banner Ad</span><input type="checkbox" id="chkBanner" onchange="saveAdsConfig()" /></div>
+        <label style="margin-top:10px;">Rewarded Ad Countdown (Seconds)</label>
+        <select id="selAdTimer" onchange="saveAdsConfig()">
+          <option value="5">5 Seconds</option>
+          <option value="15">15 Seconds</option>
+          <option value="30">30 Seconds</option>
+        </select>
+        <label>AdMob Rewarded Unit ID</label>
+        <input class="input" id="inpAdUnit" onchange="saveAdsConfig()" />
+      </div>
+
+      <!-- Global CPM & AdMob Daily Sync -->
+      <div class="glass">
+        <h3 style="margin-bottom:10px;">💰 Global CPM &amp; AdMob Sync</h3>
+        <label>Global Creator CPM (₹ per 1,000 Verified Views)</label>
+        <div style="display:flex;gap:8px;">
+          <input class="input" type="number" id="inpCpm" style="margin-bottom:0;" />
+          <button class="btn btn-primary" onclick="updateCpm()">Save</button>
+        </div>
+        <label style="margin-top:14px;">Quick Credit Verified Views to Creator</label>
+        <div style="display:flex;gap:8px;">
+          <input class="input" type="number" id="inpCreditViews" value="1000" style="margin-bottom:0;" />
+          <button class="btn btn-gold" onclick="creditViews()">+ Credit</button>
+        </div>
+        <label style="margin-top:14px;">Daily AdMob Revenue Sync ($ USD)</label>
+        <div style="display:flex;gap:8px;">
+          <input class="input" type="number" id="inpAdmobDaily" placeholder="e.g. 45.50" style="margin-bottom:0;" />
+          <button class="btn btn-green" onclick="syncAdmob()">Sync Report</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <!-- Premium Coupon Generator -->
+      <div class="glass">
+        <h3 style="margin-bottom:10px;">🎟️ Premium Coupon Generator</h3>
+        <label>Coupon Code</label>
+        <input class="input" id="inpCouponCode" placeholder="e.g. VIP30FREE" />
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <div><label>Duration (Days)</label><input class="input" type="number" id="inpCouponDays" value="7" /></div>
+          <div><label>Discount (%)</label><input class="input" type="number" id="inpCouponDisc" value="100" /></div>
+        </div>
+        <button class="btn btn-gold" onclick="createCoupon()">Generate Coupon</button>
+        <div id="couponList" style="margin-top:12px;font-size:0.84rem;"></div>
+      </div>
+
+      <!-- Telegram Broadcast Studio -->
+      <div class="glass">
+        <h3 style="margin-bottom:10px;">📢 Telegram Broadcast Studio</h3>
+        <label>Poster Image URL (Optional)</label>
+        <input class="input" id="bcPoster" placeholder="https://..." />
+        <label>Broadcast Caption (HTML Supported)</label>
+        <textarea id="bcCaption" rows="3" placeholder="🔥 New CPM rates live on Stre◀mVibe!"></textarea>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <div><label>CTA Button Text</label><input class="input" id="bcCtaText" placeholder="Open App" /></div>
+          <div><label>CTA URL</label><input class="input" id="bcCtaUrl" placeholder="https://streamvibe.in" /></div>
+        </div>
+        <button class="btn btn-primary" onclick="sendBroadcast()">Send Broadcast</button>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <!-- Payouts Queue -->
+      <div class="glass">
+        <h3 style="margin-bottom:10px;">🏦 Creator Payouts Queue</h3>
+        <div id="adminPayouts"></div>
+      </div>
+
+      <!-- Live Support Inbox -->
+      <div class="glass">
+        <h3 style="margin-bottom:10px;">💬 Live Support Replies</h3>
+        <div id="adminSupportBox" style="max-height:180px;overflow-y:auto;margin-bottom:10px;font-size:0.84rem;"></div>
+        <div style="display:flex;gap:8px;">
+          <input class="input" id="adminReplyInput" placeholder="Reply as Admin..." style="margin:0;" />
+          <button class="btn btn-primary" onclick="sendAdminReply()">Reply</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    let adminKey = 'admin123';
+    function getState() {
+      const raw = localStorage.getItem('streamvibe_state_v1');
+      if (raw) return JSON.parse(raw);
+      return {
+        cpm: 250,
+        ads: { prePlay: true, downloadAd: true, stickyBanner: true, timer: 5, unitId: 'ca-app-pub-3940256099942544/5224354917', impressions: 1240, revenue: 412.5 },
+        coupons: [{ code: 'STREAMVIBE50', days: 30, discount: 50 }],
+        creator: { name: 'Hayat Creator', views: 5800, balance: 1450, bonus: 315 },
+        payouts: [], support: []
+      };
+    }
+    let state = getState();
+    function saveState() { localStorage.setItem('streamvibe_state_v1', JSON.stringify(state)); renderAdmin(); }
+
+    async function verifyAdmin() {
+      const pass = document.getElementById('adminPassInput').value.trim();
+      adminKey = pass;
+      try {
+        const res = await fetch('/api/admin/verify', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ password: pass })
+        });
+        if (res.ok) { unlock(); return; }
+        if (res.status === 401) { alert('Wrong admin password!'); return; }
+      } catch {}
+      if (pass === 'admin123') unlock(); else alert('Wrong admin password!');
+    }
+    function unlock() {
+      document.getElementById('loginGate').classList.add('hidden');
+      document.getElementById('adminDash').classList.remove('hidden');
+      renderAdmin();
+    }
+
+    function saveAdsConfig() {
+      state.ads.prePlay = document.getElementById('chkPrePlay').checked;
+      state.ads.downloadAd = document.getElementById('chkDlAd').checked;
+      state.ads.stickyBanner = document.getElementById('chkBanner').checked;
+      state.ads.timer = Number(document.getElementById('selAdTimer').value);
+      state.ads.unitId = document.getElementById('inpAdUnit').value.trim();
+      saveState();
+    }
+    function updateCpm() {
+      state.cpm = Number(document.getElementById('inpCpm').value) || 250;
+      saveState(); alert('Global CPM updated to ₹' + state.cpm);
+    }
+    function creditViews() {
+      const v = Number(document.getElementById('inpCreditViews').value) || 0;
+      state.creator.views += v;
+      state.creator.balance = Number((state.creator.balance + (v / 1000) * state.cpm).toFixed(2));
+      saveState(); alert(`Credited ${v} views to Creator!`);
+    }
+    function syncAdmob() {
+      const usd = Number(document.getElementById('inpAdmobDaily').value) || 0;
+      if (usd <= 0) return alert('Enter valid USD amount');
+      state.ads.revenue = Number((state.ads.revenue + usd * 90).toFixed(2));
+      saveState(); alert(`Synced $${usd} (₹${Math.round(usd*90)}) AdMob daily report!`);
+    }
+    function createCoupon() {
+      const code = document.getElementById('inpCouponCode').value.trim().toUpperCase();
+      const days = Number(document.getElementById('inpCouponDays').value) || 7;
+      const discount = Number(document.getElementById('inpCouponDisc').value) || 100;
+      if (!code) return alert('Enter coupon code');
+      state.coupons.unshift({ code, days, discount });
+      document.getElementById('inpCouponCode').value = '';
+      saveState();
+    }
+    async function sendBroadcast() {
+      const payload = {
+        posterUrl: document.getElementById('bcPoster').value.trim(),
+        caption: document.getElementById('bcCaption').value.trim(),
+        ctaText: document.getElementById('bcCtaText').value.trim(),
+        ctaUrl: document.getElementById('bcCtaUrl').value.trim()
+      };
+      try {
+        const r = await fetch('/api/telegram/broadcast', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'x-admin-key': adminKey },
+          body: JSON.stringify(payload)
+        });
+        const data = await r.json();
+        alert(data.message || 'Broadcast sent successfully!');
+      } catch {
+        alert('Broadcast queued (connect TELEGRAM_BOT_TOKEN in Netlify Env Vars for live delivery).');
+      }
+    }
+    function handlePayout(idx, status) {
+      const p = state.payouts[idx];
+      if (!p) return;
+      if (status === 'Rejected' && p.status === 'Pending') {
+        state.creator.balance = Number((state.creator.balance + p.amount).toFixed(2));
+      }
+      p.status = status;
+      saveState();
+    }
+    function sendAdminReply() {
+      const inp = document.getElementById('adminReplyInput');
+      if (!inp.value.trim()) return;
+      state.support.push({ from: 'Admin', text: inp.value.trim() });
+      inp.value = '';
+      saveState();
+    }
+
+    function renderAdmin() {
+      document.getElementById('aAdViews').textContent = state.ads.impressions.toLocaleString('en-IN');
+      document.getElementById('aAdRev').textContent = '₹' + state.ads.revenue.toLocaleString('en-IN');
+      document.getElementById('aCpmShow').textContent = '₹' + state.cpm;
+      document.getElementById('chkPrePlay').checked = state.ads.prePlay;
+      document.getElementById('chkDlAd').checked = state.ads.downloadAd;
+      document.getElementById('chkBanner').checked = state.ads.stickyBanner;
+      document.getElementById('selAdTimer').value = String(state.ads.timer || 5);
+      document.getElementById('inpAdUnit').value = state.ads.unitId || '';
+      document.getElementById('inpCpm').value = state.cpm;
+
+      document.getElementById('couponList').innerHTML = state.coupons.map(c =>
+        `<div class="row"><span><strong>${c.code}</strong> (${c.days}d • ${c.discount}% OFF)</span></div>`
+      ).join('');
+
+      document.getElementById('adminPayouts').innerHTML = state.payouts.length
+        ? state.payouts.map((p, i) => `
+          <div class="row">
+            <div><strong>₹${p.amount}</strong> • ${p.method} (${p.dest})<br/><small style="color:var(--muted);">${p.status}</small></div>
+            ${p.status === 'Pending' ? `<div style="display:flex;gap:6px;"><button class="btn btn-green" onclick="handlePayout(${i},'Paid')">Approve</button><button class="btn btn-red" onclick="handlePayout(${i},'Rejected')">Reject</button></div>` : `<span style="color:var(--green);">${p.status}</span>`}
+          </div>`).join('')
+        : '<div style="color:var(--muted);font-size:0.84rem;">No pending payouts.</div>';
+
+      document.getElementById('adminSupportBox').innerHTML = state.support.map(m =>
+        `<div style="padding:6px 10px;margin-bottom:6px;border-radius:10px;background:rgba(255,255,255,0.05);"><strong>${m.from}:</strong> ${m.text}</div>`
+      ).join('');
+    }
+  </script>
+</body>
+</html>
