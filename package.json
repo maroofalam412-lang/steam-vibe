@@ -1,0 +1,14 @@
+{
+  "name": "streamvibe-app",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "StreamVibe - Cloud Video Streaming & Creator Monetization PWA + Play Store TWA",
+  "scripts": {
+    "dev": "npx netlify dev"
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3": "^3.600.0",
+    "@aws-sdk/s3-request-presigner": "^3.600.0"
+  }
+}
